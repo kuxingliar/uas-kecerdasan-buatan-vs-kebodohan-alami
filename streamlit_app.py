@@ -22,7 +22,7 @@ CF_THRESHOLD = 0.2                 # konvensi MYCIN, sama dengan notebook bagian
 SKALA = {'Tidak': 0.0, 'Tidak tahu': 0.2, 'Sedikit yakin': 0.4,
          'Cukup yakin': 0.6, 'Yakin': 0.8, 'Sangat yakin': 1.0}
 
-st.set_page_config(page_title='Diagnosis Daun Cengkih', layout='wide')
+st.set_page_config(page_title='Diagnosis Daun Cengkih', page_icon=None, layout='centered')
 
 
 # ---------------------------------------------------------------- model
@@ -132,13 +132,14 @@ def jalankan_diagnosa(up, model_name, tau, jawaban):
     t0 = time.perf_counter()
     probs = cnn_probs(img, model_name)
     k = int(probs.argmax())
-    st.subheader(f'CNN: {CLASS_NAMES[k]} (keyakinan terkalibrasi {probs[k]:.1%})')
-    st.bar_chart({'probabilitas': {n: float(p) for n, p in zip(CLASS_NAMES, probs)}}, horizontal=True)
+    st.subheader('Hasil Klasifikasi')
+    st.write(f'Kelas: **{CLASS_NAMES[k]}** ({probs[k]*100:.1f}%)')
+    st.table([{'Kelas': n, 'Probabilitas': f'{p*100:.1f}%'} for n, p in zip(CLASS_NAMES, probs)])
     for p in cek_kualitas(img):
         st.warning(p)
 
     if CLASS_NAMES[k] == NON_LEAF or probs[k] < tau:
-        st.error(f'Ditolak: gambar bukan daun cengkih atau keyakinan model di bawah ambang {tau:.2f}. Ambil ulang foto.')
+        st.error('Gambar tidak dikenali sebagai daun cengkih atau tingkat keyakinan terlalu rendah. Silakan foto ulang.')
         return
 
     rel = MODELS[model_name]['reliability']
@@ -146,69 +147,71 @@ def jalankan_diagnosa(up, model_name, tau, jawaban):
               for h, v in RULES['hipotesis'].items() if v.get('kelas_cnn') in CLASS_NAMES}
     user_cf = {g: SKALA[v] for g, v in jawaban.items()}
     hasil = infer(RULES, user_cf, cnn_ev)
-    st.caption(f'Waktu CNN + inferensi pakar: {(time.perf_counter() - t0) * 1000:.0f} ms')
+    waktu = (time.perf_counter() - t0) * 1000
 
-    st.markdown('### Hasil dan rekomendasi')
+    st.subheader('Diagnosis dan Rekomendasi')
     if not hasil['ranking']:
-        st.info('Tidak ada hipotesis yang terbukti.')
+        st.write('Tidak ada diagnosis yang terpenuhi.')
     for i, r in enumerate(hasil['ranking']):
-        with st.expander(f"{r['hipotesis']} {r['nama']}: CF {r['cf']:.1%}", expanded=i == 0):
-            for t in r['rekomendasi']:
-                st.markdown(f'- {t}')
-            st.caption(f"Sumber: {r['sumber']}")
+        st.write(f"**{i + 1}. {r['nama']}** ({r['hipotesis']}), CF = {r['cf']:.2f}")
+        for t in r['rekomendasi']:
+            st.write(f'- {t}')
+        st.write(f"Sumber: {r['sumber']}")
 
-    st.markdown('### Jejak penalaran')
+    st.subheader('Proses Penalaran')
     rows = []
     for h, c in cnn_ev.items():
         if c > 0:
             kls = RULES['hipotesis'][h]['kelas_cnn']
-            rows.append(dict(langkah='CNN', bukti=f'{kls} → {h}',
-                             isi=f'p × reliabilitas = {probs[CLASS_NAMES.index(kls)]:.3f} × {rel[kls]:.3f}', cf=round(c, 3)))
+            rows.append({'Aturan': 'CNN', 'Jika': f'kelas = {kls}', 'Maka': h,
+                         'CF': f'{probs[CLASS_NAMES.index(kls)]:.3f} x {rel[kls]:.3f} = {c:.3f}'})
     for f in hasil['rules_fired']:
-        rows.append(dict(langkah=f['rule'], bukti='IF ' + ' AND '.join(f['jika']), isi=f"THEN {f['maka']}", cf=round(f['cf'], 3)))
+        rows.append({'Aturan': f['rule'], 'Jika': ' DAN '.join(f['jika']), 'Maka': f['maka'], 'CF': f"{f['cf']:.3f}"})
     st.table(rows)
-    st.markdown('**Fakta akhir:** ' + ', '.join(f'{k}={v:.2f}' for k, v in hasil['fakta'].items()))
-    st.caption('CF rule = cf_pakar × min(CF premis); bukti untuk hipotesis sama: CF₁ + CF₂(1 − CF₁)')
+    st.write('Fakta akhir: ' + ', '.join(f'{k} = {v:.2f}' for k, v in hasil['fakta'].items()))
+    st.write(f'Waktu proses: {waktu:.0f} ms')
 
 
 # ---------------------------------------------------------------- antarmuka
-st.title('Klasifikasi Penyakit Daun Cengkih + Rekomendasi Penanganan')
-st.caption('CNN (MobileNetV3 / ResNet-18) + Forward Chaining + Certainty Factor. '
-           'Tips foto: tempat terang, kamera stabil, jarak dekat.')
+st.title('Diagnosis Penyakit Daun Cengkih')
+st.write('Unggah foto daun cengkih, isi gejala yang terlihat, lalu tekan tombol Diagnosa.')
 
-tab_diag, tab_rules = st.tabs(['Diagnosis', 'Basis aturan (bisa diedit)'])
+with st.sidebar:
+    st.header('Pengaturan')
+    model_name = st.selectbox('Model', list(MODELS), index=list(MODELS).index(META['selected']))
+    tau = st.slider('Ambang penolakan', 0.0, 1.0, float(META['reject_below']), 0.05)
+    st.header('Keterangan')
+    st.write('Klasifikasi: MobileNetV3 / ResNet-18')
+    st.write('Penalaran: Forward Chaining + Certainty Factor')
+    st.write('CF aturan = CF pakar x min(CF premis)')
+    st.write('CF gabungan = CF1 + CF2 x (1 - CF1)')
+
+tab_diag, tab_rules = st.tabs(['Diagnosis', 'Basis Aturan'])
 
 with tab_diag:
-    kiri, kanan = st.columns(2)
-    with kiri:
-        up = st.file_uploader('Foto daun (satu daun atau banyak daun)', type=['jpg', 'jpeg', 'png'])
-        if up is not None:
-            st.image(up, use_container_width=True)
-        model_name = st.selectbox('Model CNN', list(MODELS), index=list(MODELS).index(META['selected']))
-        tau = st.slider('Ambang penolakan (REJECT_BELOW)', 0.0, 1.0, float(META['reject_below']), 0.05)
-    with kanan:
-        st.markdown('**Jawab gejala yang terlihat** (skala keyakinan = CF user)')
-        jawaban = {}
-        for gid, teks in RULES['gejala'].items():
-            jawaban[gid] = st.select_slider(f'{gid}. {teks}', options=list(SKALA), value='Tidak', key=f'g_{gid}')
+    up = st.file_uploader('Foto daun', type=['jpg', 'jpeg', 'png'])
+    if up is not None:
+        st.image(up, width=300)
+    st.subheader('Gejala')
+    jawaban = {}
+    for gid, teks in RULES['gejala'].items():
+        jawaban[gid] = st.selectbox(f'{gid}. {teks}', list(SKALA), index=0, key=f'g_{gid}')
 
-    if st.button('Diagnosa', type='primary'):
+    if st.button('Diagnosa'):
         jalankan_diagnosa(up, model_name, tau, jawaban)
 
 with tab_rules:
-    st.markdown('Ubah aturan atau `cf_pakar`, lalu klik **Simpan & muat ulang**. '
-                'Perubahan berlaku untuk sesi ini (file di repositori tidak berubah).')
+    st.write('Aturan dapat diubah di bawah ini. Perubahan hanya berlaku selama aplikasi dibuka.')
     teks = st.text_area('rules.json', st.session_state.rules_text, height=500)
     c1, c2 = st.columns(2)
-    if c1.button('Simpan & muat ulang', type='primary'):
+    if c1.button('Simpan'):
         try:
             data = json.loads(teks)
             validate_rules(data)
             st.session_state.rules_text = json.dumps(data, indent=2, ensure_ascii=False)
-            st.success(f"Dimuat: {len(data['rules'])} aturan, {len(data['gejala'])} gejala, {len(data['hipotesis'])} hipotesis.")
             st.rerun()
         except Exception as e:
             st.error(f'Gagal: {type(e).__name__}: {e}')
-    if c2.button('Kembalikan ke rules.json asli'):
+    if c2.button('Reset'):
         st.session_state.rules_text = RULES_PATH.read_text(encoding='utf-8')
         st.rerun()
