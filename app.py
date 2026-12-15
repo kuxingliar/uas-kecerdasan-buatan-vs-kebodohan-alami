@@ -30,6 +30,8 @@ ARGS, _ = ap.parse_known_args()
 
 MODEL_DIR = Path(ARGS.model_dir)
 RULES_PATH = MODEL_DIR / 'rules.json'
+if not RULES_PATH.exists():                      # di repositori, rules.json ada di folder akar
+    RULES_PATH = Path(__file__).parent / 'rules.json'
 DEVICE = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 CF_THRESHOLD = 0.2                 # konvensi MYCIN, sama dengan notebook
 MAX_GEJALA = 15                    # jumlah maksimal kotak gejala di antarmuka
