@@ -180,11 +180,24 @@ with st.sidebar:
     st.header('Pengaturan')
     model_name = st.selectbox('Model', list(MODELS), index=list(MODELS).index(META['selected']))
     tau = st.slider('Ambang penolakan', 0.0, 1.0, float(META['reject_below']), 0.05)
+    st.divider()
     st.header('Keterangan')
-    st.write('Klasifikasi: MobileNetV3 / ResNet-18')
-    st.write('Penalaran: Forward Chaining + Certainty Factor')
-    st.write('CF aturan = CF pakar x min(CF premis)')
-    st.write('CF gabungan = CF1 + CF2 x (1 - CF1)')
+    st.markdown(
+        '| Tahap | Metode |\n|---|---|\n'
+        '| Klasifikasi citra | MobileNetV3 / ResNet-18 |\n'
+        '| Penalaran | Forward Chaining |\n'
+        '| Ketidakpastian | Certainty Factor |')
+    st.markdown('**CF aturan**')
+    st.latex(r'CF = CF_{pakar} \times \min(CF_{premis})')
+    st.markdown('**CF gabungan**')
+    st.latex(r'CF_{gab} = CF_1 + CF_2\,(1 - CF_1)')
+    st.markdown('**Bukti dari CNN**')
+    st.latex(r'CF_{cnn} = p \times presisi_{kelas}')
+    with st.expander('Skala jawaban gejala'):
+        st.table([{'Jawaban': k, 'CF': v} for k, v in SKALA.items()])
+    c1, c2 = st.columns(2)
+    c1.metric('Aturan', len(RULES['rules']))
+    c2.metric('Gejala', len(RULES['gejala']))
 
 tab_diag, tab_rules = st.tabs(['Diagnosis', 'Basis Aturan'])
 
