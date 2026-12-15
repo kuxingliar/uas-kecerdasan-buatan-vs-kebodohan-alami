@@ -1,0 +1,98 @@
+{
+  "_petunjuk": "DRAF. Isi gejala, rekomendasi, dan sumber diambil dari dokumen resmi (lihat _sumber). Nomor halaman WAJIB dicek ulang ke PDF aslinya. Nilai cf_pakar masih usulan awal dan wajib divalidasi pakar (penyuluh/POPT/dosen proteksi tanaman).",
+  "_status_validasi": "@@ISI: nama pakar, instansi, tanggal validasi cf_pakar",
+  "_sumber": {
+    "S1": "Direktorat Perlindungan Perkebunan, Ditjen Perkebunan Kementan (2021). Buku Saku Pengenalan dan Pengendalian OPT pada Tanaman Cengkeh. Bagian Cacar Daun Cengkeh hal. 27-32.",
+    "S2": "Ditjen Perkebunan Kementan. Cacar Daun Cengkeh (CDC). SinTa, https://sinta.ditjenbun.pertanian.go.id/cacar-daun-cengkeh-cdc/",
+    "S3": "Wahyuno, D., & Martini, E. (2015). Pedoman Budi Daya Cengkeh di Kebun Campur. ICRAF/AgFor Sulawesi (Sulsel, Sultra, Gorontalo). Hal. 59-61."
+  },
+  "gejala": {
+    "G01": "Ada bercak seperti tetesan minyak tembus pandang di permukaan atas daun (paling jelas di daun muda)",
+    "G02": "Bercak membesar, cembung di permukaan atas dan cekung di permukaan bawah daun (seperti cacar)",
+    "G03": "Ada bintil hitam kecil pada bercak",
+    "G04": "Daun gugur sedikit demi sedikit",
+    "G05": "Gejala bercak juga terlihat pada bunga atau buah",
+    "G06": "Tanaman masih di pembibitan / bibit muda",
+    "G07": "Sedang musim hujan atau kebun sangat lembap",
+    "G08": "Jarak tanam rapat / tajuk saling menutup",
+    "G09": "Varietas yang ditanam Siputih",
+    "G10": "Sebagian besar daun tanaman sudah bergejala dan gugur (serangan berat)"
+  },
+  "hipotesis": {
+    "H01": {
+      "nama": "Terindikasi Cacar Daun Cengkeh (Phyllosticta syzygii)",
+      "kelas_cnn": "cacar",
+      "rekomendasi": [
+        "Kumpulkan dan bakar daun serta buah terserang yang gugur (sanitasi)",
+        "Pemupukan sesuai jenis dan dosis anjuran untuk meningkatkan ketahanan tanaman"
+      ],
+      "sumber": "S1 hal. 27-30; S2"
+    },
+    "H02": {
+      "nama": "Cacar Daun Cengkeh tahap lanjut",
+      "kelas_cnn": null,
+      "rekomendasi": [
+        "Semprot fungisida terdaftar berbahan aktif mancozeb, maneb, zineb, atau karbendazim setiap 7-10 hari, terutama musim hujan",
+        "Buang daun, ranting, dan biji yang terserang"
+      ],
+      "sumber": "S1 hal. 29-30; S2"
+    },
+    "H03": {
+      "nama": "Serangan berat Cacar Daun Cengkeh",
+      "kelas_cnn": null,
+      "rekomendasi": [
+        "Eradikasi tanaman yang terserang berat (tebang dan bakar) untuk mengurangi sumber inokulum",
+        "Laporkan ke penyuluh / petugas POPT setempat"
+      ],
+      "sumber": "S2 (eradikasi); rujukan ke petugas: @@ISI konfirmasi pakar"
+    },
+    "H04": {
+      "nama": "Lingkungan kebun mendukung penyebaran CDC",
+      "kelas_cnn": null,
+      "rekomendasi": [
+        "Atur jarak tanam dan kurangi kelembapan kebun",
+        "Fungisida terdaftar interval 7-10 hari saat musim hujan"
+      ],
+      "sumber": "S1 hal. 30; S3 hal. 61"
+    },
+    "H05": {
+      "nama": "Risiko penularan di pembibitan",
+      "kelas_cnn": null,
+      "rekomendasi": [
+        "Jangan membuat pembibitan di bawah tanaman yang terserang",
+        "Gunakan bibit sehat, jangan ambil bibit dari daerah yang banyak terserang"
+      ],
+      "sumber": "S1 hal. 30; S2; S3 hal. 61"
+    },
+    "H06": {
+      "nama": "Varietas rentan CDC",
+      "kelas_cnn": null,
+      "rekomendasi": [
+        "Untuk penanaman baru pertimbangkan varietas yang lebih toleran (Sikotok); Siputih tidak disarankan dalam pengendalian terpadu CDC"
+      ],
+      "sumber": "S1 hal. 31-32"
+    },
+    "H07": {
+      "nama": "Daun sehat (pencegahan)",
+      "kelas_cnn": "sehat",
+      "rekomendasi": [
+        "Pemupukan sesuai anjuran; jangan menabur urea/ZA sampai menempel di daun",
+        "Pantau kebun dan musnahkan tanaman sakit sejak dini"
+      ],
+      "sumber": "S3 hal. 59, 61"
+    }
+  },
+  "rules": [
+    {"id": "R01", "jika": ["G01"], "maka": "H01", "cf_pakar": 0.6, "sumber": "S1 hal. 27"},
+    {"id": "R02", "jika": ["G02"], "maka": "H01", "cf_pakar": 0.8, "sumber": "S1 hal. 27-29"},
+    {"id": "R03", "jika": ["H01", "G02"], "maka": "H02", "cf_pakar": 0.8, "sumber": "S1 hal. 27-29"},
+    {"id": "R04", "jika": ["H01", "G03"], "maka": "H02", "cf_pakar": 0.9, "sumber": "S1 hal. 29"},
+    {"id": "R05", "jika": ["H01", "G05"], "maka": "H02", "cf_pakar": 0.6, "sumber": "S1 hal. 29"},
+    {"id": "R06", "jika": ["H02", "G04"], "maka": "H03", "cf_pakar": 0.6, "sumber": "S1 hal. 29; S2"},
+    {"id": "R07", "jika": ["H02", "G10"], "maka": "H03", "cf_pakar": 0.8, "sumber": "S2"},
+    {"id": "R08", "jika": ["H01", "G07"], "maka": "H04", "cf_pakar": 0.7, "sumber": "S1 hal. 29-30"},
+    {"id": "R09", "jika": ["H01", "G08"], "maka": "H04", "cf_pakar": 0.6, "sumber": "S1 hal. 30; S3 hal. 61"},
+    {"id": "R10", "jika": ["H01", "G06"], "maka": "H05", "cf_pakar": 0.7, "sumber": "S1 hal. 27-30; S2"},
+    {"id": "R11", "jika": ["H01", "G09"], "maka": "H06", "cf_pakar": 0.6, "sumber": "S1 hal. 31-32"}
+  ]
+}
