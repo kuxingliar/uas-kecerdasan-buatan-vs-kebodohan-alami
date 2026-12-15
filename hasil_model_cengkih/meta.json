@@ -1,0 +1,63 @@
+{
+  "selected": "resnet18",
+  "class_names": [
+    "bukan-daun-penyakit-cengkeh",
+    "cacar",
+    "sehat"
+  ],
+  "non_leaf_class": "bukan-daun-penyakit-cengkeh",
+  "img_size": 224,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "pad_fill": [
+    123,
+    116,
+    103
+  ],
+  "temperature": {
+    "mobilenet_v3_small": 2.9170355796813965,
+    "resnet18": 2.1979875564575195
+  },
+  "reliability": {
+    "mobilenet_v3_small": {
+      "bukan-daun-penyakit-cengkeh": 1.0,
+      "cacar": 0.7441860465116279,
+      "sehat": 0.7125748502994012
+    },
+    "resnet18": {
+      "bukan-daun-penyakit-cengkeh": 1.0,
+      "cacar": 0.7619047619047619,
+      "sehat": 0.851063829787234
+    }
+  },
+  "reject_below": 0.6,
+  "seed": 42,
+  "cv_seeds": [
+    42
+  ],
+  "n_folds": 5,
+  "session_gap_sec": 120,
+  "crop_margin": 0.1,
+  "p_crop_mixed": 0.5,
+  "epochs": 15,
+  "patience": 4,
+  "lr": 0.0003,
+  "weight_decay": 0.01,
+  "batch_size": 32,
+  "torch": "2.11.0+cu130",
+  "torchvision": "0.26.0+cu130",
+  "dataset": {
+    "source": "https://universe.roboflow.com/dataset-cengkeh/anotasi-gambar",
+    "license": "CC BY 4.0",
+    "version": "v3",
+    "n_annotations": 1174
+  }
+}
