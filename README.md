@@ -15,8 +15,10 @@ Foto → cek gelap/buram → CNN (softmax / T) → tolak jika bukan daun atau p 
 |---|---|
 | `klasifikasi-penyakit-daun-cengkih.ipynb` | Notebook training dan evaluasi (dijalankan di Kaggle, GPU T4, output disimpan) |
 | `rules.json` | Basis aturan: 10 gejala, 7 hipotesis, 11 aturan IF–THEN beserta sumber |
-| `app.py` | Aplikasi demo Gradio (unggah foto, jawab gejala, jejak penalaran, edit aturan langsung) |
-| `requirements.txt` | Dependensi |
+| `streamlit_app.py` | Aplikasi Streamlit (unggah foto, jawab gejala, jejak penalaran, edit aturan langsung) |
+| `app.py` | Versi Gradio dari aplikasi yang sama (cadangan) |
+| `requirements.txt` | Dependensi aplikasi Streamlit (torch versi CPU) |
+| `requirements-notebook.txt` | Dependensi notebook |
 
 Bobot model (`resnet18.pth`, `mobilenet_v3_small.pth`) dan `meta.json` dihasilkan oleh notebook ke folder `hasil_model_cengkih/`.
 
@@ -24,6 +26,13 @@ Bobot model (`resnet18.pth`, `mobilenet_v3_small.pth`) dan `meta.json` dihasilka
 
 ```bash
 pip install -r requirements.txt
+streamlit run streamlit_app.py
+```
+
+Versi Gradio (cadangan):
+
+```bash
+pip install gradio
 # folder hasil_model_cengkih berisi meta.json, resnet18.pth, mobilenet_v3_small.pth, rules.json
 python app.py --model-dir hasil_model_cengkih          # lokal: http://127.0.0.1:7860
 python app.py --model-dir hasil_model_cengkih --share  # Colab: tautan publik sementara

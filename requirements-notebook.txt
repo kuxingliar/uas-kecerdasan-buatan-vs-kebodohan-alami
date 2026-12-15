@@ -1,0 +1,9 @@
+torch>=2.4
+torchvision
+gradio>=4
+pillow
+numpy
+pandas
+scikit-learn
+scipy
+matplotlib
