@@ -2,6 +2,8 @@
 
 Proyek final (UAS) Kecerdasan Buatan (EEA63032), Kelas C.
 
+**Demo:** https://uas-kecerdasan-buatan.streamlit.app/
+
 Sistem menerima foto daun cengkih, mengklasifikasikannya dengan CNN (MobileNetV3-Small dan ResNet-18), lalu memakai hasil CNN dan jawaban gejala pengguna sebagai fakta untuk **forward chaining** dengan **certainty factor**. Keluarannya rekomendasi penanganan cacar daun cengkeh beserta sumber pedomannya.
 
 ```
@@ -17,6 +19,7 @@ Foto → cek gelap/buram → CNN (softmax / T) → tolak jika bukan daun atau p 
 | `rules.json` | Basis aturan: 10 gejala, 7 hipotesis, 11 aturan IF–THEN beserta sumber |
 | `streamlit_app.py` | Aplikasi Streamlit (unggah foto, jawab gejala, jejak penalaran, edit aturan langsung) |
 | `app.py` | Versi Gradio dari aplikasi yang sama (cadangan) |
+| `uji_ketahanan.py` | Uji shortcut dan ketahanan (latar/objek ditutup, gelap, blur, JPEG, resolusi) pada data uji; hasil di `hasil_model_cengkih/uji_shortcut_ketahanan.csv` |
 | `requirements.txt` | Dependensi aplikasi Streamlit (torch versi CPU) |
 | `requirements-notebook.txt` | Dependensi notebook |
 
@@ -59,6 +62,8 @@ Perbedaan kedua model tidak signifikan (McNemar). CI 95% F1 per sesi lebar (bata
 - Ditjen Perkebunan Kementan. *Cacar Daun Cengkeh (CDC)*. SinTa. https://sinta.ditjenbun.pertanian.go.id/cacar-daun-cengkeh-cdc/
 - Wahyuno, D., & Martini, E. (2015). *Pedoman Budi Daya Cengkeh di Kebun Campur*. World Agroforestry Centre (ICRAF).
 
+Pedoman OPT cengkeh khusus dari BPTP Sulawesi Tenggara tidak ditemukan di sumber yang dapat diakses publik, sehingga ketiga sumber di atas dipakai sebagai pengganti (Sulawesi Tenggara tercantum sebagai daerah sebaran CDC di buku saku Ditjenbun).
+
 Nilai `cf_pakar` masih usulan awal dan perlu divalidasi pakar.
 
 ## Keterbatasan
@@ -68,5 +73,5 @@ Citra berasal dari dataset publik tanpa keterangan lokasi, sehingga belum ada uj
 ## Pernyataan penggunaan AI
 
 - **Alat:** Claude (Anthropic).
-- **Bagian yang dibantu:** peninjauan dan penulisan ulang notebook (split per sesi, CV, kalibrasi, ablasi), perbaikan error, penelusuran sumber pedoman OPT, draf `rules.json`, aplikasi Gradio, dan kerangka slide.
-- **Cara memeriksa:** notebook dijalankan sendiri di Kaggle dan semua angka diambil dari output run tersebut; sumber pedoman dicek ke dokumen aslinya; aplikasi diuji dengan foto uji sendiri.
+- **Bagian yang dibantu:** peninjauan dan penulisan ulang notebook (split per sesi, CV, kalibrasi, ablasi), perbaikan error, penelusuran sumber pedoman OPT, draf `rules.json`, aplikasi Gradio dan Streamlit, skrip uji ketahanan, kerangka slide, draf paper, dan desain poster.
+- **Cara memeriksa:** notebook dijalankan sendiri di Kaggle dan semua angka diambil dari output run tersebut; sumber pedoman dicek ke dokumen aslinya; aplikasi diuji dengan foto uji sendiri; setiap rujukan paper dicek ke sumber aslinya dan setiap angka dicocokkan dengan output notebook/CSV.

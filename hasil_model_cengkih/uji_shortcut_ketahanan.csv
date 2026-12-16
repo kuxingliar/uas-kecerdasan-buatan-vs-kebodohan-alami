@@ -1,0 +1,17 @@
+model,varian,n,akurasi
+mobilenet_v3_small,asli,189,0.995
+mobilenet_v3_small,latar_abu(objek_saja),189,0.995
+mobilenet_v3_small,objek_ditutup(latar_saja),189,0.709
+mobilenet_v3_small,gelap_0.5x,189,0.989
+mobilenet_v3_small,terang_1.5x,189,0.979
+mobilenet_v3_small,blur_r3,189,0.921
+mobilenet_v3_small,jpeg_q20,189,0.995
+mobilenet_v3_small,resolusi_1/4,189,0.942
+resnet18,asli,189,0.989
+resnet18,latar_abu(objek_saja),189,0.989
+resnet18,objek_ditutup(latar_saja),189,0.714
+resnet18,gelap_0.5x,189,0.905
+resnet18,terang_1.5x,189,0.984
+resnet18,blur_r3,189,0.979
+resnet18,jpeg_q20,189,0.984
+resnet18,resolusi_1/4,189,0.989
